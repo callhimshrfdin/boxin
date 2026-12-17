@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../data/site';
+import { schedule as p } from '../data/pages';
+const widgetId = site.mindbody.scheduleWidgetId;
+---
+<Base title={p.title} description={p.description}>
+  <PageHero eyebrow="Schedule" title={p.h1} lede={p.intro}>
+    <a href={site.mindbody.schedule} class="btn btn-secondary" rel="noopener">Open in Mindbody</a>
+  </PageHero>
+
+  <section class="section paper" aria-labelledby="sched-h">
+    <div class="wrap">
+      <h2 id="sched-h" class="sr-only">This week’s classes</h2>
+      {widgetId ? (
+        <div class="mb-widget">
+          {/* Mindbody Branded Web Tools schedule widget */}
+          <healcode-widget data-type="schedules" data-widget-partner="object" data-widget-id={widgetId} data-widget-version="1"></healcode-widget>
+          <noscript><p><a href={site.mindbody.schedule}>View the schedule on Mindbody</a></p></noscript>
+        </div>
+      ) : (
+        <div class="callout stack">
+          <h3>Book on Mindbody</h3>
+          <p>Our live class schedule, booking and waitlists are on Mindbody.</p>
+          <a href={site.mindbody.schedule} class="btn btn-secondary" rel="noopener">View this week’s classes</a>
+        </div>
+      )}
+      <p class="muted" style="margin-top:1.5rem">Trouble loading the schedule? <a href={site.mindbody.schedule} rel="noopener">Open it on Mindbody</a> or call <a href={`tel:${site.phoneE164}`}>{site.phone}</a>.</p>
+
+      <div class="grid grid-3" style="margin-top:2.5rem">
+        <div class="callout"><h3>First time?</h3><p>Book Beginner Boxing and arrive 10 minutes early. <a href="/new">What to expect</a>.</p></div>
+        <div class="callout"><h3>Youth classes</h3><p>Mon, Wed, Fri 4:30–5:30 PM, ages 6+. <a href="/youth">Youth Boxing</a>.</p></div>
+        <div class="callout"><h3>Open gym</h3><p>Members can train on their own during gym hours when the floor isn’t in use.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>
+{widgetId && <script is:inline src="https://widgets.mindbodyonline.com/javascripts/healcode.js" defer></script>}

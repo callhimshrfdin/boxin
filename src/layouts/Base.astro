@@ -1,0 +1,119 @@
+---
+import '@fontsource/oswald/latin-600.css';
+import '@fontsource/oswald/latin-700.css';
+import '@fontsource-variable/inter/wght.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import PromoBanner from '../components/PromoBanner.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string; // base name in /public/images
+  noindex?: boolean;
+  schema?: Record<string, unknown>[];
+}
+const { title, description, ogImage = 'og', noindex = false, schema = [] } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '');
+const canonical = new URL(path || '/', site.url).href.replace(/\/$/, path ? '' : '/');
+const ogUrl = new URL(`/images/${ogImage}-1600.webp`, site.url).href;
+
+// ExerciseGym (a LocalBusiness subtype) structured data, on every page.
+const gym: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'ExerciseGym',
+  '@id': `${site.url}/#gym`,
+  name: site.name,
+  url: site.url,
+  slogan: site.tagline,
+  description: site.description,
+  telephone: site.phoneE164,
+  email: site.email,
+  image: ogUrl,
+  priceRange: '$$',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    addressRegion: site.address.region,
+    postalCode: site.address.postalCode,
+    addressCountry: site.address.country,
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  hasMap: site.mapsLink,
+  openingHoursSpecification: site.hours.filter((h) => h.schema).map((h) => ({ '@type': 'OpeningHoursSpecification', ...h.schema })),
+  sameAs: Object.values(site.social),
+  amenityFeature: ['Sauna', 'Showers', 'Massage therapy', 'Boxing ring'].map((n) => ({ '@type': 'LocationFeatureSpecification', name: n, value: true })),
+};
+// TODO: aggregateRating is added only after the rating in site.ts is confirmed from Google.
+if (site.rating.confirmed) {
+  gym.aggregateRating = { '@type': 'AggregateRating', ratingValue: site.rating.value, reviewCount: site.rating.count, bestRating: 5 };
+}
+const ld = [gym, ...schema];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#111111" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    <slot name="head" />
+    {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+
+    {/* Google Tag Manager: only output when site.gtmId is set (TODO: add container ID). */}
+    {site.gtmId && (
+      <script is:inline define:vars={{ id: site.gtmId }}>
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',id);
+      </script>
+    )}
+  </head>
+  <body>
+    {site.gtmId && (
+      <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${site.gtmId}`} height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+    )}
+    <a class="skip" href="#main">Skip to content</a>
+    <PromoBanner />
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <MobileBar />
+    <script>
+      // Analytics hooks: pushes CTA clicks to the GTM dataLayer (no-op without GTM).
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest('a');
+        if (!a) return;
+        const w = window as unknown as { dataLayer?: unknown[] };
+        const href = a.getAttribute('href') || '';
+        let event = '';
+        if (a.dataset.cta === 'trial') event = 'trial_click';
+        else if (href.startsWith('tel:')) event = 'call_click';
+        else if (href.startsWith('sms:')) event = 'text_click';
+        else if (href.includes('mindbodyonline.com')) event = 'mindbody_click';
+        if (event) (w.dataLayer = w.dataLayer || []).push({ event, link_url: href });
+      });
+    </script>
+  </body>
+</html>

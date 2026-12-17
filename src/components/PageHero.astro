@@ -1,0 +1,18 @@
+---
+import TrialButton from './TrialButton.astro';
+import Img from './Img.astro';
+interface Props { eyebrow?: string; title: string; lede?: string; image?: string; alt?: string; showTrial?: boolean; }
+const { eyebrow, title, lede, image, alt = '', showTrial = true } = Astro.props;
+---
+<section class={`page-hero ${image ? 'has-img' : ''}`}>
+  {image && <div class="page-hero-img"><Img name={image} alt="" eager sizes="100vw" /></div>}
+  <div class="wrap">
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    <h1>{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <div class="btn-row">
+      {showTrial && <TrialButton />}
+      <slot />
+    </div>
+  </div>
+</section>

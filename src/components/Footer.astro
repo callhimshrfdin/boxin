@@ -1,0 +1,40 @@
+---
+import { site, nav, footerLinks } from '../data/site';
+import Hours from './Hours.astro';
+import PhoneLinks from './PhoneLinks.astro';
+import SocialIcons from './SocialIcons.astro';
+import TrialButton from './TrialButton.astro';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="stack">
+        <span class="brand-mark">Bay <span style="color:var(--teal)">Breakers</span> Boxing</span>
+        <p>{site.positioning}<br />{site.tagline}</p>
+        <TrialButton />
+        <SocialIcons />
+      </div>
+      <div>
+        <h2>Visit</h2>
+        <address style="font-style:normal">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}</address>
+        <a href={site.mapsLink} rel="noopener">Get directions</a>
+        <PhoneLinks />
+      </div>
+      <div>
+        <h2>Hours</h2>
+        <Hours />
+      </div>
+      <nav aria-label="Footer">
+        <h2>Explore</h2>
+        <ul>
+          {[...nav, ...footerLinks].map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} {site.name}. All rights reserved.</span>
+      <span>Bookings and payments by Mindbody.</span>
+    </div>
+  </div>
+</footer>

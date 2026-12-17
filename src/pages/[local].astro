@@ -1,0 +1,72 @@
+---
+// Local SEO landing pages, generated from src/data/local.ts
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
+import ClassCards from '../components/ClassCards.astro';
+import Reviews from '../components/Reviews.astro';
+import LocationBlock from '../components/LocationBlock.astro';
+import Img from '../components/Img.astro';
+import { cta } from '../data/site';
+import { localPages, type LocalPage } from '../data/local';
+
+export function getStaticPaths() {
+  return localPages.map((page) => ({ params: { local: page.slug }, props: { page } }));
+}
+const { page } = Astro.props as { page: LocalPage };
+const isYouth = page.slug.startsWith('youth');
+---
+<Base title={page.title} description={page.description}>
+  <PageHero eyebrow="San Francisco · Van Ness Ave" title={page.h1} lede={page.lede} image={page.image}>
+    {isYouth ? <a href="/youth" class="btn btn-secondary">Youth classes & camps</a> : <a href="/schedule" class="btn btn-secondary">{cta.schedule}</a>}
+  </PageHero>
+
+  <section class="section paper">
+    <div class="wrap split" style="align-items:start">
+      <article class="prose">
+        {page.sections.map((s) => (
+          <>
+            <h2>{s.h2}</h2>
+            {s.paragraphs.map((x) => <p>{x}</p>)}
+            {s.bullets && <ul class="checklist" style="margin-bottom:1rem">{s.bullets.map((b) => <li>{b}</li>)}</ul>}
+          </>
+        ))}
+      </article>
+      <aside class="stack" style="position:sticky;top:6rem">
+        <div class="photo"><Img name={page.image} alt={page.alt} /></div>
+        <div class="callout stack">
+          <h3>{isYouth ? 'Book a youth trial class' : 'Try 14 days for $80'}</h3>
+          <p>{isYouth ? 'Email or call us and we’ll get your child on the schedule. Loaner gloves for trial classes.' : 'Unlimited classes, open gym and sauna. No sign-up fees.'}</p>
+          {isYouth ? <a href="mailto:info@baybreakersboxing.com?subject=Youth%20boxing%20trial%20class" class="btn btn-secondary">Email us</a> : <a href="/new" class="text-link">What to expect →</a>}
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {page.showClasses && (
+    <section class="section dark" aria-labelledby="lc-h">
+      <div class="wrap">
+        <h2 id="lc-h">Where you’ll go from here</h2>
+        <ClassCards />
+      </div>
+    </section>
+  )}
+
+  <section class="section dark-2" aria-labelledby="lr-h">
+    <div class="wrap">
+      <h2 id="lr-h">What members say</h2>
+      <Reviews limit={3} />
+    </div>
+  </section>
+
+  <section class="section paper" aria-labelledby="lf-h">
+    <div class="wrap prose">
+      <h2 id="lf-h">Frequently asked questions</h2>
+      <Faq items={page.faqs} />
+    </div>
+  </section>
+
+  <LocationBlock />
+  <CtaBand heading={page.ctaHeading} />
+</Base>

@@ -1,0 +1,20 @@
+---
+import { promo } from '../data/site';
+// Hidden at build time once expired; a tiny inline script also hides it if the
+// built site is still live after the expiry date.
+const expired = promo.expires && new Date(promo.expires + 'T23:59:59-08:00') < new Date();
+const show = promo.enabled && !expired;
+---
+{show && (
+  <aside class="promo" aria-label="Announcement" data-expires={promo.expires}>
+    <div class="wrap">
+      <p>{promo.text}</p>
+      <a href={promo.href}>{promo.linkText} →</a>
+    </div>
+  </aside>
+)}
+{show && promo.expires && (
+  <script is:inline>
+    (function(){var b=document.querySelector('.promo');if(b&&new Date(b.dataset.expires+'T23:59:59-08:00')<new Date())b.remove();})();
+  </script>
+)}

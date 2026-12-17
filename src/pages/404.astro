@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { notFound as p } from '../data/pages';
+---
+<Base title={p.title} description={p.description} noindex>
+  <PageHero title={p.h1} lede={p.body}>
+    <a href="/" class="btn btn-secondary">Go home</a>
+  </PageHero>
+  <section class="section paper"><div class="wrap">
+    <ul class="checklist">
+      <li><a href="/new">New to boxing</a></li><li><a href="/schedule">Class schedule</a></li><li><a href="/memberships">Memberships & pricing</a></li><li><a href="/contact">Contact</a></li>
+    </ul>
+  </div></section>
+</Base>

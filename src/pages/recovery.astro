@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Img from '../components/Img.astro';
+import TrialButton from '../components/TrialButton.astro';
+import { recovery as p } from '../data/pages';
+import { list } from '../lib/todo';
+const blocks = [
+  { id: 'sauna', ...p.sauna },
+  { id: 'massage', ...p.massage },
+];
+---
+<Base title={p.title} description={p.description}>
+  <PageHero eyebrow="Recovery" title={p.h1} lede={p.intro} image="sauna">
+    <nav class="anchor-nav" aria-label="Recovery services" style="width:100%">
+      <a href="#sauna">Sauna</a><a href="#massage">Massage therapy</a>
+    </nav>
+  </PageHero>
+  {blocks.map((b, i) => (
+    <section id={b.id} class={`section ${i ? 'paper-2' : 'paper'}`} aria-labelledby={`${b.id}-h`}>
+      <div class={`wrap split ${i ? 'reverse' : ''}`}>
+        <div class="photo"><Img name={b.image} alt={b.alt} /></div>
+        <div class="stack">
+          <h2 id={`${b.id}-h`}>{b.heading}</h2>
+          <p class="lede">{b.body}</p>
+          <ul class="checklist">{list(b.details).map((d) => <li>{d}</li>)}</ul>
+          <div class="btn-row">
+            {b.id === 'sauna' ? <TrialButton /> : <a href={b.href} class="btn btn-secondary" rel="noopener">{b.cta}</a>}
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+  <CtaBand heading="Train hard. Recover well. Repeat." />
+</Base>

@@ -1,0 +1,21 @@
+---
+interface Props { items: { q: string; a: string }[]; schema?: boolean; }
+import { t } from '../lib/todo';
+const { items, schema = true } = Astro.props;
+// Answers that still need owner input are hidden in production builds.
+const shown = items.map((i) => ({ q: i.q, a: t(i.a) })).filter((i) => i.a);
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: shown.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+};
+---
+<div class="faq">
+  {shown.map((i) => (
+    <details>
+      <summary>{i.q}</summary>
+      <p>{i.a}</p>
+    </details>
+  ))}
+</div>
+{schema && shown.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}

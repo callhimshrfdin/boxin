@@ -1,0 +1,6 @@
+---
+import { site, cta } from '../data/site';
+interface Props { class?: string; short?: boolean; }
+const { class: cls = '', short = false } = Astro.props;
+---
+<a href={site.mindbody.trial} class={`btn btn-primary ${cls}`} rel="noopener" data-cta="trial">{short ? cta.trialShort : cta.trial}</a>

@@ -1,0 +1,19 @@
+---
+import { plans, feesLine } from '../data/pricing';
+const preview = plans.filter((p) => p.id === 'trial' || p.id === 'challenger');
+---
+<div class="grid grid-2" style="max-width:860px;margin-inline:auto">
+  {preview.map((p) => (
+    <article class={`card price-card ${p.featured ? 'featured' : ''}`}>
+      <div class="card-body">
+        {p.featured && <span class="tag">Start here</span>}
+        {!p.featured && <span class="tag outline">Most popular</span>}
+        <h3>{p.name}</h3>
+        <p class="price">{p.price}<small>{p.per}</small></p>
+        <p>{p.blurb} {p.note}</p>
+        <a href={p.href} class={`btn ${p.featured ? 'btn-primary' : 'btn-secondary'}`} rel="noopener" style="margin-top:auto">{p.cta}</a>
+      </div>
+    </article>
+  ))}
+</div>
+<p class="center" style="margin-top:1.5rem">{feesLine} <a href="/memberships">Compare all memberships and passes</a></p>

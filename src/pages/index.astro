@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroVideo from '../components/HeroVideo.astro';
+import TrialButton from '../components/TrialButton.astro';
+import ClassCards from '../components/ClassCards.astro';
+import Reviews from '../components/Reviews.astro';
+import PricingPreview from '../components/PricingPreview.astro';
+import LocationBlock from '../components/LocationBlock.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Img from '../components/Img.astro';
+import { site, cta } from '../data/site';
+import { feesLine } from '../data/pricing';
+import { home } from '../data/pages';
+import { showTodos } from '../lib/todo';
+const r = site.rating;
+// Unconfirmed ratings are only shown in dev / TODO-preview builds.
+const ratingText = r.confirmed || showTodos ? `${r.value} on ${r.source} (${r.count}+ reviews)${r.confirmed ? '' : ' TODO: confirm'}` : `Rated on ${r.source}: read our reviews`;
+---
+<Base title={home.title} description={home.description}>
+  <section class="hero">
+    <HeroVideo poster={home.heroImage} alt={home.heroAlt} />
+    <div class="wrap">
+      <span class="eyebrow">{site.positioning}</span>
+      <h1>{home.h1}</h1>
+      <p class="lede">{site.tagline} Beginner-friendly classes, real coaching and a community with zero ego, on Van Ness.</p>
+      <div class="btn-row">
+        <TrialButton />
+        <a href="/schedule" class="btn btn-secondary">{cta.schedule}</a>
+      </div>
+      <p class="hero-note">14 days unlimited: classes, open gym and sauna.</p>
+    </div>
+  </section>
+
+  <section class="proof" aria-label="Why members choose us">
+    <div class="wrap">
+      <ul>
+        {/* TODO: confirm rating and review count with owner (site.ts > rating) */}
+        <li><span class="stars" aria-hidden="true">★★★★★</span> <a href={site.reviewLinks.google} rel="noopener" style="color:inherit">{ratingText}</a></li>
+        <li>{feesLine}</li>
+        <li>USA Boxing certified coaches</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section paper" aria-labelledby="new-h">
+    <div class="wrap">
+      <span class="eyebrow">New to boxing?</span>
+      <h2 id="new-h">Never boxed? You’re exactly who we built this for.</h2>
+      <p class="lede">Most members walked in having never thrown a punch. Here’s how to start.</p>
+      <ol class="steps row" style="margin-top:2rem">
+        {home.newSteps.map((s) => <li><h3>{s.title}</h3><p>{s.body}</p></li>)}
+      </ol>
+      <div class="btn-row" style="margin-top:2rem">
+        <TrialButton />
+        <a href="/new" class="text-link">What to expect in your first class →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark" aria-labelledby="classes-h">
+    <div class="wrap">
+      <span class="eyebrow">Classes</span>
+      <h2 id="classes-h">Classes for every level</h2>
+      <p class="lede muted" style="margin-bottom:2rem">From your first jab to your first spar. No sparring unless you choose it.</p>
+      <ClassCards />
+      <div class="btn-row" style="margin-top:2rem">
+        <TrialButton />
+        <a href="/schedule" class="btn btn-secondary">{cta.schedule}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper-2" aria-labelledby="rec-h">
+    <div class="wrap">
+      <span class="eyebrow">Recovery</span>
+      <h2 id="rec-h">{home.recovery.heading}</h2>
+      <p class="lede" style="margin-bottom:2rem">{home.recovery.body}</p>
+      <div class="grid grid-2">
+        {home.recovery.items.map((i) => (
+          <article class="card">
+            <Img name={i.image} alt={i.alt} sizes="(min-width: 640px) 50vw, 100vw" />
+            <div class="card-body">
+              <h3>{i.title}</h3>
+              <p>{i.body}</p>
+              <a href={i.href} class="text-link">Learn more about {i.title.toLowerCase()} →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark" aria-labelledby="rev-h">
+    <div class="wrap">
+      <span class="eyebrow">Reviews</span>
+      <h2 id="rev-h">Nervous on day one. Hooked by week two.</h2>
+      <Reviews />
+    </div>
+  </section>
+
+  <section class="section paper" aria-labelledby="price-h">
+    <div class="wrap">
+      <div class="center" style="margin-bottom:2rem">
+        <span class="eyebrow">Pricing</span>
+        <h2 id="price-h">Try it for 14 days</h2>
+        <p class="lede">Start with the trial. Stay with Challenger if you love it.</p>
+      </div>
+      <PricingPreview />
+    </div>
+  </section>
+
+  <LocationBlock />
+
+  <CtaBand />
+</Base>

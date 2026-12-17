@@ -1,0 +1,22 @@
+---
+import { reviews } from '../data/reviews';
+import { site } from '../data/site';
+import { showTodos } from '../lib/todo';
+interface Props { limit?: number; }
+const { limit = 6 } = Astro.props;
+// Placeholder reviews (quote still starting with "TODO") are not rendered.
+const shown = reviews.filter((r) => showTodos || !r.quote.startsWith('TODO')).slice(0, limit);
+---
+<div class="grid grid-3">
+  {shown.map((r) => (
+    <figure class="review">
+      <blockquote><p>“{r.quote}”</p></blockquote>
+      <figcaption>
+        {r.name.startsWith('TODO') && !showTodos ? 'Bay Breakers member' : r.name} · <a href={r.href} rel="noopener">Read on {r.source}</a>
+      </figcaption>
+    </figure>
+  ))}
+</div>
+<p class="muted" style="margin-top:1.5rem">
+  Read more reviews on <a href={site.reviewLinks.google} rel="noopener">Google</a> and <a href={site.reviewLinks.classpass} rel="noopener">ClassPass</a>.
+</p>

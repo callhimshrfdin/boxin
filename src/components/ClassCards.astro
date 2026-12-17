@@ -1,0 +1,16 @@
+---
+import { classes } from '../data/classes';
+import Img from './Img.astro';
+---
+<div class="grid grid-3">
+  {classes.map((c) => (
+    <article class="card">
+      <Img name={c.image} alt={c.alt} sizes="(min-width: 960px) 33vw, (min-width: 640px) 50vw, 100vw" />
+      <div class="card-body">
+        <span class="tag">{c.level}</span>
+        <h3>{c.name}</h3>
+        <p>{c.description}</p>
+      </div>
+    </article>
+  ))}
+</div>

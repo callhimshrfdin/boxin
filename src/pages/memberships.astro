@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { plans, includeLabels, policies, feesLine } from '../data/pricing';
+import { memberships as p } from '../data/pages';
+import { t } from '../lib/todo';
+const keys = Object.keys(includeLabels) as (keyof typeof includeLabels)[];
+const shownPolicies = policies.map((x) => ({ ...x, body: t(x.body) })).filter((x) => x.body);
+const offerLd = {
+  '@context': 'https://schema.org',
+  '@type': 'OfferCatalog',
+  name: 'Bay Breakers Boxing memberships',
+  itemListElement: plans.map((pl) => ({ '@type': 'Offer', name: pl.name, price: pl.price.replace('$', ''), priceCurrency: 'USD', url: pl.href, description: pl.note })),
+};
+---
+<Base title={p.title} description={p.description} schema={[offerLd]}>
+  <PageHero eyebrow="Memberships" title={p.h1} lede={p.intro} />
+
+  <section class="section paper" aria-labelledby="cmp-h">
+    <div class="wrap">
+      <h2 id="cmp-h">Compare memberships and passes</h2>
+      {/* Mobile: stacked cards. Tablet/desktop: comparison table. */}
+      <div class="plan-cards">
+        {plans.map((pl) => (
+          <article class={`card price-card ${pl.featured ? 'featured' : ''}`}>
+            <div class="card-body">
+              {pl.featured && <span class="tag">Start here</span>}
+              <h3>{pl.name}</h3>
+              <p class="price">{pl.price}<small>{pl.per}</small></p>
+              <p>{pl.blurb}</p>
+              <ul class="checklist">{keys.filter((k) => pl.includes[k]).map((k) => <li>{includeLabels[k]}</li>)}</ul>
+              <p class="muted">Not included: {keys.filter((k) => !pl.includes[k]).map((k) => includeLabels[k].toLowerCase()).join(', ') || 'nothing'}</p>
+              <a href={pl.href} class={`btn ${pl.featured ? 'btn-primary' : 'btn-secondary'}`} rel="noopener" {...(pl.featured ? { 'data-cta': 'trial' } : {})}>{pl.cta}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="table-wrap" role="region" aria-labelledby="cmp-h" tabindex="0">
+        <table class="compare">
+          <caption class="sr-only">Bay Breakers memberships and passes compared by price and what is included</caption>
+          <thead>
+            <tr>
+              <th scope="col">Plan</th>
+              <th scope="col">Price</th>
+              {keys.map((k) => <th scope="col">{includeLabels[k]}</th>)}
+              <th scope="col"><span class="sr-only">Buy</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {plans.map((pl) => (
+              <tr class={pl.featured ? 'featured-row' : ''}>
+                <th scope="row"><span class="plan-name">{pl.name}</span><span class="muted">{pl.blurb}</span></th>
+                <td><strong>{pl.price}</strong><br /><span class="muted">{pl.per}</span></td>
+                {keys.map((k) => (
+                  <td>{pl.includes[k] ? <span class="yes" aria-label="Included">✓</span> : <span class="no" aria-label="Not included">—</span>}</td>
+                ))}
+                <td><a href={pl.href} class={`btn ${pl.featured ? 'btn-primary' : 'btn-secondary'}`} rel="noopener" {...(pl.featured ? { 'data-cta': 'trial' } : {})}>{pl.cta}</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:1rem"><strong>{feesLine}</strong> Challenger members save on gear, bootcamps and massage. Youth memberships are on the <a href="/youth">Youth Boxing page</a>. Personal training is on the <a href="/training">Training page</a>.</p>
+    </div>
+  </section>
+
+  <section class="section paper-2" aria-labelledby="pol-h">
+    <div class="wrap prose">
+      <span class="eyebrow">The fine print</span>
+      <h2 id="pol-h">Policies</h2>
+      {shownPolicies.length
+        ? shownPolicies.map((x) => (<div><h3>{x.title}</h3><p class={x.body.includes('TODO') ? 'todo' : ''}>{x.body}</p></div>))
+        : <p>Questions about cancelling, freezing or pack expiry? Email <a href="mailto:info@baybreakersboxing.com">info@baybreakersboxing.com</a> or ask at the front desk.</p>}
+    </div>
+  </section>
+
+  <CtaBand heading="Not sure which plan? Start with the trial." />
+</Base>

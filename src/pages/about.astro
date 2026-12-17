@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Img from '../components/Img.astro';
+import { site } from '../data/site';
+import { aboutPage as p } from '../data/pages';
+import { story, values, team } from '../data/about';
+---
+<Base title={p.title} description={p.description}>
+  <PageHero eyebrow={site.positioning} title={p.h1} lede="A boxing gym built by two people who started as beginners." />
+
+  <section class="section paper" aria-labelledby="story-h">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">Our story</span>
+        <h2 id="story-h">{story.heading}</h2>
+        {story.paragraphs.map((x) => <p>{x}</p>)}
+      </div>
+      <div class="photo"><Img name={story.image} alt={story.imageAlt} /></div>
+    </div>
+  </section>
+
+  <section class="section dark" aria-labelledby="val-h">
+    <div class="wrap">
+      <span class="eyebrow">What we stand for</span>
+      <h2 id="val-h">Inclusive. No ego. Real boxing.</h2>
+      <div class="grid grid-4" style="margin-top:1.5rem">
+        {values.map((v) => <div class="card"><div class="card-body"><h3>{v.title}</h3><p>{v.body}</p></div></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper" aria-labelledby="team-h">
+    <div class="wrap">
+      <span class="eyebrow">The team</span>
+      <h2 id="team-h">Meet the coaches</h2>
+      <p class="lede" style="margin-bottom:2rem">USA Boxing certified coaches, pro and amateur fighters, and former teachers.</p>
+      <div class="grid grid-3 team">
+        {team.map((m) => (
+          <article class="card">
+            <Img name={m.image} alt={`${m.name}, ${m.role} at Bay Breakers Boxing`} sizes="(min-width: 960px) 33vw, (min-width: 640px) 50vw, 100vw" width={960} height={1200} />
+            <div class="card-body">
+              <span class="tag outline">{m.role}</span>
+              <h3>{m.name}</h3>
+              <p>{m.bio}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand heading="Come meet us. Your first two weeks are $80." />
+</Base>

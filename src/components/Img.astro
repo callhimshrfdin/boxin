@@ -1,0 +1,28 @@
+---
+// Responsive image from /public/images/<name>-<width>.webp
+// Run `npm run images` to (re)generate the sizes from originals in /src-images.
+interface Props {
+  name: string;
+  alt: string;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+  width?: number;
+  height?: number;
+}
+const { name, alt, sizes = '(min-width: 960px) 50vw, 100vw', eager = false, class: cls, width = 1600, height = 1067 } = Astro.props;
+const widths = [480, 960, 1600];
+const srcset = widths.map((w) => `/images/${name}-${w}.webp ${w}w`).join(', ');
+---
+<img
+  src={`/images/${name}-960.webp`}
+  srcset={srcset}
+  sizes={sizes}
+  alt={alt}
+  width={width}
+  height={height}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+  decoding={eager ? 'sync' : 'async'}
+  class={cls}
+/>

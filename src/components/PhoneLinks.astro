@@ -1,0 +1,10 @@
+---
+import { site } from '../data/site';
+interface Props { showEmail?: boolean; }
+const { showEmail = true } = Astro.props;
+---
+<ul class="contact-lines">
+  <li><a href={`tel:${site.phoneE164}`}>Call {site.phone}</a></li>
+  <li><a href={`sms:${site.phoneE164}`}>Text {site.phone}</a></li>
+  {showEmail && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+</ul>

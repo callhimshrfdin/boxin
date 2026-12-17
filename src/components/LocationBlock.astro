@@ -1,0 +1,29 @@
+---
+import { site } from '../data/site';
+import { gettingHere } from '../data/location';
+import MapEmbed from './MapEmbed.astro';
+import Hours from './Hours.astro';
+import PhoneLinks from './PhoneLinks.astro';
+import { t, list } from '../lib/todo';
+const transit = list(gettingHere.transit);
+const parking = t(gettingHere.parking);
+---
+<section class="section dark" aria-labelledby="loc-h" id="location">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow">Find us</span>
+      <h2 id="loc-h">On Van Ness at Pacific</h2>
+      <address style="font-style:normal" class="lede">
+        {site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}
+      </address>
+      <p class="muted">{site.address.neighborhood}</p>
+      <h3 style="margin-top:1.5rem">Hours</h3>
+      <Hours />
+      <h3 style="margin-top:1.5rem">Getting here</h3>
+      <p><strong>Muni:</strong> {transit.slice(0, 3).join(' ')}</p>
+      <p><strong>Parking:</strong> {parking}</p>
+      <PhoneLinks />
+    </div>
+    <div><MapEmbed /></div>
+  </div>
+</section>

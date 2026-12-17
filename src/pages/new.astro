@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import TrialButton from '../components/TrialButton.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { cta } from '../data/site';
+import { newToBoxing as p } from '../data/pages';
+import { foundations as f, formatDate } from '../data/programs';
+const start = formatDate(f.nextStart);
+const eventLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: `${f.name}: beginner boxing program`,
+  startDate: `${f.nextStart}T18:30:00-08:00`,
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  eventStatus: 'https://schema.org/EventScheduled',
+  location: { '@id': 'https://www.baybreakersboxing.com/#gym' },
+  organizer: { '@id': 'https://www.baybreakersboxing.com/#gym' },
+  offers: { '@type': 'Offer', price: f.price.replace('$', ''), priceCurrency: 'USD', url: f.href, availability: 'https://schema.org/InStock' },
+  description: f.summary,
+};
+---
+<Base title={p.title} description={p.description} schema={[eventLd]}>
+  <PageHero eyebrow="New to boxing" title={p.h1} lede={p.intro} image="class-beginner">
+    <a href="#foundations" class="btn btn-secondary">Foundations Small Group</a>
+  </PageHero>
+
+  <section class="section paper" aria-labelledby="first-h">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Your first class</span>
+        <h2 id="first-h">What your first class looks like</h2>
+        <p class="lede">Beginner Boxing is about an hour. Here’s how it goes.</p>
+        <ol class="steps" style="margin-top:1.5rem">
+          {p.firstClass.map((s) => <li><h3>{s.title}</h3><p>{s.body}</p></li>)}
+        </ol>
+      </div>
+      <div class="stack">
+        <div class="callout">
+          <h3>What to bring</h3>
+          <ul class="checklist">{p.bring.map((b) => <li>{b}</li>)}</ul>
+        </div>
+        <div class="callout">
+          <h3>What you don’t need</h3>
+          <ul class="checklist xlist">{p.dontNeed.map((b) => <li>{b}</li>)}</ul>
+        </div>
+        <div class="btn-row"><TrialButton /><a href="/schedule" class="btn btn-secondary">{cta.schedule}</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section dark" id="foundations" aria-labelledby="f-h">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Guided start · Next group starts {start}</span>
+        <h2 id="f-h">{f.name}</h2>
+        <p class="lede">{f.summary}</p>
+        <dl class="kv">
+          <div><dt>Price</dt><dd>{f.price}</dd></div>
+          <div><dt>Format</dt><dd>{f.format}</dd></div>
+          <div><dt>When</dt><dd>{f.days}, {f.time}</dd></div>
+          <div><dt>Starts</dt><dd>{start}</dd></div>
+        </dl>
+      </div>
+      <div class="stack">
+        <h3>What you get</h3>
+        <ul class="checklist">{f.includes.map((i) => <li>{i}</li>)}</ul>
+        <div class="btn-row">
+          <a href={f.href} class="btn btn-secondary" rel="noopener">Join Foundations, {f.price}</a>
+          <TrialButton />
+        </div>
+        <p class="muted">Small groups fill fast. Questions? Call or text us.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section paper" aria-labelledby="faq-h">
+    <div class="wrap prose">
+      <span class="eyebrow">FAQ</span>
+      <h2 id="faq-h">Beginner questions</h2>
+      <Faq items={p.faqs} />
+    </div>
+  </section>
+
+  <CtaBand heading="Ready for your first class?" />
+</Base>

@@ -1,0 +1,17 @@
+---
+import TrialButton from './TrialButton.astro';
+import { cta } from '../data/site';
+import { feesLine } from '../data/pricing';
+interface Props { heading?: string; text?: string; }
+const { heading = 'Be the knockout you know you are.', text = `14 days of unlimited classes, open gym and sauna for $80. ${feesLine}` } = Astro.props;
+---
+<section class="cta-band" aria-labelledby="cta-band-h">
+  <div class="wrap stack">
+    <h2 id="cta-band-h">{heading}</h2>
+    <p>{text}</p>
+    <div class="btn-row">
+      <TrialButton />
+      <a href="/schedule" class="btn btn-secondary">{cta.schedule}</a>
+    </div>
+  </div>
+</section>

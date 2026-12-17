@@ -1,0 +1,45 @@
+---
+// Poster image renders immediately (it is the LCP element). The video is only
+// attached after the page has loaded, and never for visitors who prefer reduced
+// motion or have Data Saver on. The video is decorative and has no audio.
+import { site } from '../data/site';
+import Img from './Img.astro';
+interface Props { poster: string; alt: string; }
+const { poster, alt } = Astro.props;
+const hasVideo = Boolean(site.heroVideo.mp4 || site.heroVideo.webm);
+---
+<div class="hero-media" data-webm={site.heroVideo.webm} data-mp4={site.heroVideo.mp4}>
+  <Img name={poster} alt={alt} eager sizes="100vw" />
+</div>
+{hasVideo && (
+  <button type="button" class="video-toggle" hidden aria-pressed="false">Pause video</button>
+)}
+{hasVideo && (
+  <script>
+    const box = document.querySelector<HTMLElement>('.hero-media');
+    const toggle = document.querySelector<HTMLButtonElement>('.video-toggle');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const conn = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const slow = conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType || '');
+    if (box && !reduce && !slow) {
+      window.addEventListener('load', () => {
+        const img = box.querySelector('img');
+        const v = document.createElement('video');
+        v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+        v.setAttribute('aria-hidden', 'true');
+        v.preload = 'auto';
+        if (img) v.poster = img.currentSrc;
+        if (box.dataset.webm) { const s = document.createElement('source'); s.src = box.dataset.webm; s.type = 'video/webm'; v.append(s); }
+        if (box.dataset.mp4) { const s = document.createElement('source'); s.src = box.dataset.mp4; s.type = 'video/mp4'; v.append(s); }
+        v.addEventListener('playing', () => { img?.remove(); if (toggle) toggle.hidden = false; }, { once: true });
+        v.style.position = 'absolute'; v.style.inset = '0';
+        box.prepend(v);
+        v.play().catch(() => {});
+        toggle?.addEventListener('click', () => {
+          if (v.paused) { v.play(); toggle.textContent = 'Pause video'; toggle.setAttribute('aria-pressed', 'false'); }
+          else { v.pause(); toggle.textContent = 'Play video'; toggle.setAttribute('aria-pressed', 'true'); }
+        });
+      });
+    }
+  </script>
+)}

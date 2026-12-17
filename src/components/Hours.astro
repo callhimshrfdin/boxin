@@ -1,0 +1,8 @@
+---
+import { site } from '../data/site';
+---
+<ul class="hours">
+  {site.hours.map((h) => (
+    <li><span>{h.days}</span><span>{h.open ? `${h.open} – ${h.close}` : 'Closed'}</span></li>
+  ))}
+</ul>

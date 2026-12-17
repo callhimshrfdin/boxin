@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Img from '../components/Img.astro';
+import { training as p } from '../data/pages';
+import { list, t } from '../lib/todo';
+---
+<Base title={p.title} description={p.description}>
+  <PageHero eyebrow="Training" title={p.h1} lede={p.intro} image="personal-training">
+    <nav class="anchor-nav" aria-label="Training programs" style="width:100%">
+      {p.programs.map((pr) => <a href={`#${pr.id}`}>{pr.name}</a>)}
+    </nav>
+  </PageHero>
+
+  {p.programs.map((pr, i) => {
+    const price = t(pr.price);
+    return (
+      <section id={pr.id} class={`section ${i % 2 ? 'paper-2' : 'paper'}`} aria-labelledby={`${pr.id}-h`}>
+        <div class={`wrap split ${i % 2 ? 'reverse' : ''}`}>
+          <div class="photo"><Img name={pr.image} alt={pr.alt} /></div>
+          <div class="stack">
+            <h2 id={`${pr.id}-h`}>{pr.name}</h2>
+            <p><strong>Who it’s for:</strong> {pr.for}</p>
+            <h3>What you get</h3>
+            <ul class="checklist">{list(pr.get).map((g) => <li>{g}</li>)}</ul>
+            {price
+              ? <p class={`price ${price.includes('TODO') ? 'todo' : ''}`} style="font-size:1.6rem">{price}</p>
+              : <p><strong>Pricing:</strong> ask us, or see options on Mindbody.</p>}
+            <div class="btn-row">
+              <a href={pr.href} class="btn btn-secondary" rel="noopener">{pr.cta}</a>
+              <a href="/contact" class="text-link">Ask a coach →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <CtaBand heading="Want to try classes first?" />
+</Base>

@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Img from '../components/Img.astro';
+import MapEmbed from '../components/MapEmbed.astro';
+import Hours from '../components/Hours.astro';
+import { site } from '../data/site';
+import { contact as p } from '../data/pages';
+import { gettingHere } from '../data/location';
+import { list, t } from '../lib/todo';
+const entrance = t(gettingHere.entrance);
+const parking = t(gettingHere.parking);
+---
+<Base title={p.title} description={p.description}>
+  <PageHero eyebrow="Contact" title={p.h1} lede={p.intro}>
+    <a href={`tel:${site.phoneE164}`} class="btn btn-secondary">Call {site.phone}</a>
+  </PageHero>
+
+  <section class="section paper" aria-labelledby="reach-h">
+    <div class="wrap split" style="align-items:start">
+      <div class="stack">
+        <h2 id="reach-h">Reach us</h2>
+        <div class="grid grid-3" style="gap:.75rem">
+          <a class="btn btn-secondary" href={`tel:${site.phoneE164}`}>Call</a>
+          <a class="btn btn-secondary" href={`sms:${site.phoneE164}`}>Text</a>
+          <a class="btn btn-secondary" href={`mailto:${site.email}`}>Email</a>
+        </div>
+        <p><a href={`tel:${site.phoneE164}`}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <h3>Hours</h3>
+        <div class="paper"><Hours /></div>
+        <h3>Address</h3>
+        <address style="font-style:normal">{site.address.street}<br />{site.address.city}, {site.address.region} {site.address.postalCode}</address>
+      </div>
+
+      <form name="contact" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company-website" class="form" aria-labelledby="form-h">
+        <h2 id="form-h">Send a message</h2>
+        <p class="muted">{t(p.responseTime)}</p>
+        <input type="hidden" name="form-name" value="contact" />
+        <p class="hp"><label>Leave this empty: <input name="company-website" tabindex="-1" autocomplete="off" /></label></p>
+        <div class="field"><label for="c-name">Name</label><input id="c-name" name="name" autocomplete="name" required /></div>
+        <div class="form-row">
+          <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required /></div>
+          <div class="field"><label for="c-phone">Phone <span class="hint">(optional)</span></label><input id="c-phone" name="phone" type="tel" autocomplete="tel" /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="c-goal">Your goal</label>
+            <select id="c-goal" name="goal" required><option value="">Choose one</option>{p.goals.map((g) => <option>{g}</option>)}</select>
+          </div>
+          <div class="field"><label for="c-level">Experience level</label>
+            <select id="c-level" name="experience" required><option value="">Choose one</option>{p.levels.map((g) => <option>{g}</option>)}</select>
+          </div>
+        </div>
+        <div class="field"><label for="c-msg">Message <span class="hint">(optional)</span></label><textarea id="c-msg" name="message"></textarea></div>
+        <button type="submit" class="btn btn-secondary">Send message</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="section dark" aria-labelledby="dir-h">
+    <div class="wrap split" style="align-items:start">
+      <div class="stack">
+        <h2 id="dir-h">Directions</h2>
+        {entrance && <p class={entrance.includes('TODO') ? 'todo' : ''}><strong>Entrance:</strong> {entrance}</p>}
+        <div class="photo"><Img name={gettingHere.entranceImage} alt={gettingHere.entranceAlt} /></div>
+        <h3>Muni</h3>
+        <ul class="checklist">{list(gettingHere.transit).map((x) => <li>{x}</li>)}</ul>
+        {parking && <><h3>Parking</h3><p class={parking.includes('TODO') ? 'todo' : ''}>{parking}</p></>}
+      </div>
+      <div><MapEmbed /></div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

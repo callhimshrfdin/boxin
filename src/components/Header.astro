@@ -1,0 +1,41 @@
+---
+import { site, nav } from '../data/site';
+import TrialButton from './TrialButton.astro';
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const current = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
+---
+<header class="site-header">
+  <div class="wrap">
+    <a href="/" class="brand" aria-label={`${site.name}, home`}>
+      {site.logo
+        ? <img src={site.logo} alt="" width="160" height="40" />
+        : <span class="brand-mark">Bay <span>Breakers</span> Boxing</span>}
+    </a>
+    <nav class="nav-desktop" aria-label="Main">
+      <ul>
+        {nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="header-phone" href={`tel:${site.phoneE164}`}>{site.phone}</a>
+    <TrialButton class="header-cta" />
+    <details class="menu">
+      <summary aria-label="Open menu">Menu</summary>
+      <nav class="menu-panel" aria-label="Main mobile">
+        <ul>
+          <li><a href="/" aria-current={current('/') && path === '/' ? 'page' : undefined}>Home</a></li>
+          {nav.map((n) => <li><a href={n.href} aria-current={current(n.href)}>{n.label}</a></li>)}
+          <li><a href="/rental" aria-current={current('/rental')}>Space Rental</a></li>
+          <li><a href={`tel:${site.phoneE164}`}>Call {site.phone}</a></li>
+          <li><a href={`sms:${site.phoneE164}`}>Text {site.phone}</a></li>
+        </ul>
+        <TrialButton class="btn-block" />
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  // Close the mobile menu with Escape or when clicking outside it.
+  const menu = document.querySelector<HTMLDetailsElement>('.menu');
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });
+  document.addEventListener('click', (e) => { if (menu?.open && !menu.contains(e.target as Node)) menu.open = false; });
+</script>

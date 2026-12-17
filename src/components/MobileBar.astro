@@ -1,0 +1,9 @@
+---
+import { site } from '../data/site';
+import TrialButton from './TrialButton.astro';
+---
+<div class="mobile-bar" role="region" aria-label="Quick actions">
+  <TrialButton short />
+  <a class="icon-btn" href={`tel:${site.phoneE164}`} aria-label={`Call ${site.phone}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></a>
+  <a class="icon-btn" href={`sms:${site.phoneE164}`} aria-label={`Text ${site.phone}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM7 9h10v2H7V9zm6 5H7v-2h6v2zm4-6H7V6h10v2z"/></svg></a>
+</div>
